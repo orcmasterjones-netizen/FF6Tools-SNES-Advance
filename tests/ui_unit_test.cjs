@@ -84,7 +84,7 @@ function choose(tab,id){el('tabs').children.find(x=>x.dataset.key===tab).onclick
 function change(field,value){const input=el('field-'+field);input.value=String(value);input.onchange();}
 (async()=>{
     await open('regular.sfc',data);
-    assert.equal(el('status').textContent,'regular.sfc · Regular v1.6');
+    assert.equal(el('status').textContent,'regular.sfc · Regular v1.8');
     el('save').click();assert.ok(data.equals(Buffer.from(await blob.arrayBuffer())));
     choose('formations',579);
     assert.equal(el('field-monster6').value,'451');
@@ -185,18 +185,18 @@ function change(field,value){const input=el('field-'+field);input.value=String(v
         el('save').click();
         const preset=Buffer.from(await blob.arrayBuffer());
         const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
-        assert.equal(digest(preset),"f18ce0e68ea9a43f3bd3ae90a6a807f6090cf3b0c24e9088409c7852c1dcc4a0");
+        assert.equal(digest(preset),"d30ea0423d1c5d745dee6306725dd26a4a8c645595f7d88d0c2f6684264f3938");
         await panel.children[2].children[0].onclick();
         const presetReceipt=ctx.location.hash;
         choose('items',270);change('cost',43210);change('power',100);change('accuracy',100);
         el('save').click();
         const edited=Buffer.from(await blob.arrayBuffer());
-        assert.equal(digest(edited),"7ba6dc72285d3287813d2b398bb526706bd112e223d4d9db84bf0b1671364c18");
+        assert.equal(digest(edited),"4b96648aea0a33a752ca217d06b2d366238d5118b7e6b309f61571446fb6218b");
         // Further in-memory edits without another export must not alter the saved receipt.
         change('cost',123);
         await panel.children[2].children[0].onclick();
         const revision="1."+retail[0xffdb], customReceipt=ctx.location.hash;
-        assert.equal(customReceipt,"browser-test-reopen-v07-"+revision+"-"+digest(edited));
+        assert.equal(customReceipt,"browser-test-reopen-v08-"+revision+"-"+digest(edited));
         async function reopenStage(receipt,wrong,correct) {
             ctx.location.hash="#"+receipt;
             vm.runInContext("startLocalBrowserCheck()",ctx);panel=main.beforeNode;

@@ -11,8 +11,8 @@ import sys
 
 out = Path(__file__).resolve().parents[1]
 rom = Path(sys.argv[1]).read_bytes()
-if hashlib.sha256(rom).hexdigest() != "55299ab791580ab09ffabb105f8d4b6f35b068873f74f299a0eb492e0fb76059":
-    raise SystemExit("Supply the clean, headerless Regular v1.6.5 image.")
+if hashlib.sha256(rom).hexdigest() != "d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150":
+    raise SystemExit("Supply the clean, headerless Regular v1.8 image.")
 definition = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 
 
@@ -62,7 +62,7 @@ def build_storage_and_tables():
        break
     labels['target']={int(k,0):s for k,s in d['stringTable']['battleTargets']['string'].items() if '-' not in k}
     data={'scripts':scripts,'layouts':layouts,'worlds':worlds,'guards':groups,'labels':labels}
-    (out/'workspace-layout.js').write_text('// Regular v1.6.5 asset locations and lengths, headerless file offsets.\nconst WORK_LAYOUT='+json.dumps(data,separators=(',',':'))+';\n')
+    (out/'workspace-layout.js').write_text('// Regular v1.8 asset locations and lengths, headerless file offsets.\nconst WORK_LAYOUT='+json.dumps(data,separators=(',',':'))+';\n')
     extra={}
     def table(key,src,start,width,count,mirror=None):
      v=d['assembly'][src]['assembly']

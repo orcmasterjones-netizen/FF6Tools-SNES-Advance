@@ -3,13 +3,13 @@ const fs = require("node:fs"), path = require("node:path"), vm = require("node:v
 const assert = require("node:assert/strict"), crypto = require("node:crypto");
 const root = path.join(__dirname, "..");
 const context = vm.createContext({console, atob, crypto:crypto.webcrypto});
-for (const f of ["vendor/gfx.js","vendor/romtools.js","vendor/rom-observer.js","profile.js","author-profile.js","engine.js","retail-data.js","retail.js"])
+for (const f of ["vendor/gfx.js","vendor/romtools.js","vendor/rom-observer.js","profile.js","author-profile.js","version-profile.js","engine.js","retail-data.js","retail.js"])
     vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), context, {filename:f});
 const open = vm.runInContext("data => openEditorFile(Uint8Array.from(data))", context);
 const regular = fs.readFileSync(process.argv[4]);
 const hash = b => crypto.createHash("sha256").update(b).digest("hex");
 const same = (a,b) => assert.equal(hash(a), hash(b));
-assert.equal(hash(regular), "55299ab791580ab09ffabb105f8d4b6f35b068873f74f299a0eb492e0fb76059");
+assert.equal(hash(regular), "d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150");
 
 function checksum(bytes) {
     bytes.writeUInt32LE(0xffff, 0xffdc);

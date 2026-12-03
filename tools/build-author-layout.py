@@ -7,8 +7,8 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 rom = Path(sys.argv[1]).read_bytes()
-if hashlib.sha256(rom).hexdigest() != "55299ab791580ab09ffabb105f8d4b6f35b068873f74f299a0eb492e0fb76059":
-    raise SystemExit("Supply clean, headerless SNES Advance Regular v1.6.5.")
+if hashlib.sha256(rom).hexdigest() != "d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150":
+    raise SystemExit("Supply clean, headerless SNES Advance Regular v1.8.")
 definition = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
 source = (root / "project.js").read_text(encoding="utf-8")
 directories = source.split("const OBJECT_DIRS=", 1)[1].split("function writeLE", 1)[0]

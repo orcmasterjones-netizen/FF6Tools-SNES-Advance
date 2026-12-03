@@ -61,7 +61,14 @@ async function run(){
     assert.equal(objectField(mapObjects(copy,415,copy.baseOutput()).find(o=>o.key===exit.key),"dest"),id);
     assert.equal(mapProject(copy).state.objects.length,6);
     assert.equal(loadMapArt(copy,id,projectMapROM(copy,id)).layers[0].bytes[0],a.layers[0].bytes[0]);write(output);
-    if(older){const old=await AdvanceRom.open(Uint8Array.from(older));assert.ok(sameBytes(old.export(),older));assert.ok(loadMapArt(old,431,projectMapROM(old,431)).layers.length);}
+    if(older){
+        const old=await AdvanceRom.open(Uint8Array.from(older)), exported=old.export();
+        if(!old.upgraded)assert.ok(sameBytes(exported,older));
+        const reopened=await AdvanceRom.open(exported);
+        assert.equal(reopened.upgraded,false);
+        assert.ok(sameBytes(reopened.export(),exported));
+        assert.ok(loadMapArt(reopened,431,projectMapROM(reopened,431)).layers.length);
+    }
     console.log("PASS: 431 stock map records, priority/color math, region hit tests, Narshe dialogue, atomic moves, scene bindings, chests, exits, room painting and export/reopen.");
 }
 vm.runInContext("("+run.toString()+")()",ctx).catch(e=>{console.error(e);process.exitCode=1;});

@@ -3,7 +3,7 @@
 const fs=require("node:fs"), path=require("node:path"), vm=require("node:vm"), assert=require("node:assert/strict");
 const root=path.resolve(__dirname,"..");
 const c=vm.createContext({console,assert,crypto:require("node:crypto").webcrypto,atob});
-for(const file of ["vendor/gfx.js","vendor/romtools.js","vendor/rom-observer.js","profile.js","author-profile.js","engine.js","workspace-layout.js","asset-editor.js","field-tiles.js","dialogue-layout.js","dialogue.js"])
+for(const file of ["vendor/gfx.js","vendor/romtools.js","vendor/rom-observer.js","profile.js","author-profile.js","version-profile.js","engine.js","workspace-layout.js","asset-editor.js","field-tiles.js","dialogue-layout.js","dialogue.js"])
     vm.runInContext(fs.readFileSync(path.join(root,file),"utf8"),c,{filename:file});
 c.input=fs.readFileSync(process.argv[2]);
 c.fixture=(rom,metadata)=>{

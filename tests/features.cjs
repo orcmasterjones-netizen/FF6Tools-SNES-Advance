@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'..'),source=fs.readFileSync(process.argv[2]);
 const c=vm.createContext({console,crypto:require('node:crypto').webcrypto});
-for(const f of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','engine.js','formation-preview.js'])
+for(const f of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','version-profile.js','engine.js','formation-preview.js'])
     vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),c);
 const api=vm.runInContext('({open:b=>AdvanceRom.open(Uint8Array.from(b)),words:equipMenuWords,checks:LAYOUT_CHECKS,slots:previewSlots,permitted,artwork,fieldChoices})',c);
 const same=(a,b)=>assert.ok(Buffer.from(a).equals(Buffer.from(b)));

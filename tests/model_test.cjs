@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const root = path.join(__dirname,'..');
 const source = fs.readFileSync(process.argv[2]);
 const context = vm.createContext({console,crypto:crypto.webcrypto});
-for (const name of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','engine.js'])
+for (const name of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','version-profile.js','engine.js'])
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
 const {open,ids,label} = vm.runInContext('({open:bytes=>AdvanceRom.open(Uint8Array.from(bytes)), ids:permitted,label:recordLabel})',context);
 const equal=(a,b)=>assert.ok(Buffer.from(a).equals(Buffer.from(b)),'byte comparison');

@@ -1,7 +1,7 @@
 // Optional file:// acceptance test for installed desktop browsers. GPL-3.0.
 "use strict";
 
-const browserReopen = /^#browser-test-reopen-v07-(1\.[01])-([0-9a-f]{64})$/;
+const browserReopen = /^#browser-test-reopen-v08-(1\.[01])-([0-9a-f]{64})$/;
 if (typeof location !== "undefined" && (location.hash === "#browser-test" || browserReopen.test(location.hash))) {
     startLocalBrowserCheck();
 }
@@ -15,8 +15,8 @@ function startLocalBrowserCheck() {
     info.setAttribute("role", "status");
     const actions = element("div");
     panel.append(title, info, actions);
-    const importedHash = "c4b6a8237e33a85b22e1fb08a66701945ba6b8511582da8e574b5418ea2f5193";
-    const fixtureHash = "f18ce0e68ea9a43f3bd3ae90a6a807f6090cf3b0c24e9088409c7852c1dcc4a0";
+    const importedHash = "5c222c0406975d13f4702bdd7bf78c61d7d2242587c6dc702c5e7c23638de523";
+    const fixtureHash = "d30ea0423d1c5d745dee6306725dd26a4a8c645595f7d88d0c2f6684264f3938";
     const retailHashes = {
         "0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2":"1.0",
         "10eccc5d2fab81346dd759f6be478dcb682eef981e8d3d662da176e1f9a996bc":"1.1"
@@ -200,7 +200,7 @@ function startLocalBrowserCheck() {
                 try {
                     const hash = await hashBytes(await download.arrayBuffer());
                     if (download !== latestDownload) return;
-                    location.hash = "browser-test-reopen-v07-"+revision+"-"+hash;
+                    location.hash = "browser-test-reopen-v08-"+revision+"-"+hash;
                     location.reload();
                 } catch (error) {
                     info.textContent = "Could not record the export for verification. "+error.message;
@@ -214,7 +214,7 @@ function startLocalBrowserCheck() {
         const raw = new Uint8Array(await file.arrayBuffer());
         const actualHash = await hashBytes(raw);
         requireValue(actualHash === expectedHash, "This file differs from your last export. Select the newest downloaded .smc, including any number the browser added to its name. Expected SHA-256 "+expectedHash+". Selected "+actualHash+".");
-        await openThroughUI(file, " · Regular v1.6");
+        await openThroughUI(file, " · Regular v1.8");
         const data = new DataView(raw.buffer, raw.byteOffset+512, raw.byteLength-512);
         function checkField(key, expected, label) {
             requireValue(el("field-"+key).value === String(expected), label+" did not match the saved file.");
@@ -228,7 +228,7 @@ function startLocalBrowserCheck() {
         checkField("accuracy",data.getUint8(wrist+21),"Magic defense");
         requireValue(await hashBytes(session.export()) === expectedHash, "Reopened export differed from the downloaded file.");
         const report = {
-            suite:"FF6Tools SNES Advance 0.7 native browser check",
+            suite:"FF6Tools SNES Advance 0.8 native browser check",
             outcome:"PASS", timeUTC:new Date().toISOString(),
             platform:navigator.platform, browser:navigator.userAgent, protocol:location.protocol,
             retailRevision:revision, editedSHA256:actualHash, scriptedEditsSHA256:fixtureHash,

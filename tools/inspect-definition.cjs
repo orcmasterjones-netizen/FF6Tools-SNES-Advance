@@ -6,7 +6,7 @@ if(process.argv.length!==4){
     process.exit(2);
 }
 const context=vm.createContext({console,crypto:require('node:crypto').webcrypto});
-for(const name of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','engine.js','author-layout.js'])
+for(const name of ['vendor/gfx.js','vendor/romtools.js','vendor/rom-observer.js','profile.js','author-profile.js','version-profile.js','engine.js','author-layout.js'])
     vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),context,{filename:name});
 context.input=fs.readFileSync(process.argv[2]);
 (async()=>{

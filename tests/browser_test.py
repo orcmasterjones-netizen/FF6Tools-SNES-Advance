@@ -12,14 +12,14 @@ root = Path(__file__).resolve().parents[1]
 rom_path = Path(sys.argv[1]).resolve()
 out = Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
-REGULAR_SHA = "55299ab791580ab09ffabb105f8d4b6f35b068873f74f299a0eb492e0fb76059"
+REGULAR_SHA = "d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150"
 RETAIL = {"0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2":"1.0",
           "10eccc5d2fab81346dd759f6be478dcb682eef981e8d3d662da176e1f9a996bc":"1.1"}
 given = rom_path.read_bytes()
 payload = given[512:] if len(given) in (0x300200, 0x400200) else given
 input_hash = hashlib.sha256(payload).hexdigest()
 if input_hash != REGULAR_SHA and input_hash not in RETAIL:
-    raise SystemExit("Supply a clean USA v1.0/v1.1 retail ROM or the official Regular v1.6.5 ROM.")
+    raise SystemExit("Supply a clean USA v1.0/v1.1 retail ROM or the official Regular v1.8 ROM.")
 if not __debug__:
     raise SystemExit("Run Python with assertions enabled for this test.")
 
@@ -49,7 +49,7 @@ with sync_playwright() as p:
     page=new_page()
     def open_rom(path):
         page.locator("#rom-file").set_input_files(path)
-        expect(page.locator("#status")).to_have_text(path.name+" · Regular v1.6")
+        expect(page.locator("#status")).to_have_text(path.name+" · Regular v1.8")
     def exported(name):
         with page.expect_download() as event:
             page.locator("#save").click()
@@ -82,7 +82,7 @@ with sync_playwright() as p:
         expect(page.locator("#status")).to_contain_text("Retail content edits preserved")
         tab("monsters",260);expect(field("hp")).to_have_value("12345")
         trial_output = exported("modified-Regular.smc")
-        assert hashlib.sha256(trial_output).hexdigest() == "c4b6a8237e33a85b22e1fb08a66701945ba6b8511582da8e574b5418ea2f5193"
+        assert hashlib.sha256(trial_output).hexdigest() == "5c222c0406975d13f4702bdd7bf78c61d7d2242587c6dc702c5e7c23638de523"
         altered[0x25504] ^= 1
         conflict = out/"retail-conflict.sfc";conflict.write_bytes(altered)
         page.locator("#rom-file").set_input_files(conflict)
@@ -261,7 +261,7 @@ with sync_playwright() as p:
         assert native["outcome"]=="PASS" and native["editedSHA256"]==hashlib.sha256(saved.read_bytes()).hexdigest()
         assert native["scriptedEditsSHA256"]==hashlib.sha256(preset.read_bytes()).hexdigest()
     assert not errors,errors
-    report = dict(suite="FF6Tools SNES Advance 0.7 Playwright", outcome="PASS",
+    report = dict(suite="FF6Tools SNES Advance 0.8 Playwright", outcome="PASS",
                   os=platform.system(), osRelease=platform.release(), browser=target,
                   browserVersion=browser.version, timeUTC=datetime.now(timezone.utc).isoformat(),
                   retailRevision=RETAIL.get(input_hash), officialRegularSHA256=REGULAR_SHA)
