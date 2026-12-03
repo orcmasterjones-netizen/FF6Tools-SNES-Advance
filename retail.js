@@ -2,7 +2,7 @@
 "use strict";
 
 const RETAIL_SIZE = 0x300000;
-const REGULAR_SHA = "55299ab791580ab09ffabb105f8d4b6f35b068873f74f299a0eb492e0fb76059";
+const REGULAR_SHA = "d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150";
 const protectedMonsterIds = new Set([367, 372, 380]);
 
 function decode64(value) {

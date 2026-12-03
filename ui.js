@@ -153,16 +153,19 @@ el("rom-file").onchange=async event=>{
         if(token!==loading)return;
         if(unsaved() && !confirm("Replace the current ROM and discard its unexported edits?"))return;
         session=next.session;graphicDrafts.clear();graphicViews.clear();scriptDrafts.clear();authorDrafts.clear();
-        filename=next.revision ? file.name.replace(/\.(sfc|smc|bin)$/i,"")+"-Regular" : file.name;
+        filename=next.revision ? file.name.replace(/\.(sfc|smc|bin)$/i,"")+"-Regular" :
+            next.session.upgraded ? file.name.replace(/\.(sfc|smc|bin)$/i,"")+"-Regular-v1.8" : file.name;
         lastExport=undefined;
         for(const b of el("tabs").children)b.disabled=false;
         el("records").disabled=false;el("search").disabled=false;
         selectTable("monsters");buttons();
         if(next.revision) {
-            message(file.name+" · Converted USA v"+next.revision+" to Regular v1.6.5. "+
+            message(file.name+" · Converted USA v"+next.revision+" to Regular v1.8. "+
                 (next.modified?"Retail content edits preserved.":"Matches the official Regular ROM.")+
                 (next.padded?" Replaced the blank 1 MiB padding.":"")+" Ready to edit or export.");
-        } else message(filename+" · Regular v1.6");
+        } else if (next.session.upgraded) {
+            message(file.name+" · Upgraded Regular project to v1.8 in memory. Export ROM to save a separate copy.");
+        } else message(filename+" · Regular v1.8");
     }catch(e){if(token===loading)message(e.message+(session?" Current ROM remains open.":""),true);}
 };
 for(const action of ["undo","redo"])el(action).onclick=()=>{

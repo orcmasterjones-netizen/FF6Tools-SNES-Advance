@@ -1,13 +1,9 @@
-# FF6Tools for SNES Advance v0.7
+# FF6Tools for SNES Advance v0.8
 
-This offline editor lets you build and edit content for **SNES Advance Regular v1.6.5**. Open Narshe in the map editor, click a resident, and follow their event directly to the line they speak. You can paint a room, place a chest, choose its reward, and connect the room to the Dragon’s Den from that same view.
+The offline editor now builds **SNES Advance Regular v1.8** from Final Fantasy III (USA) v1.0 or v1.1. Both retail revisions produce the same 4 MiB release image with SHA-256 `d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150`.
 
-- Paint field and world maps, place NPCs, edit triggers and follow exits to their destinations. The map preview uses the game's sprite pose table.
-- Edit monster AI, formations, items, spells and Espers. Import whole images or selected regions with SNES palette generation.
-- Open a SNES Advance Regular ROM, or import a clean or supported modified Final Fantasy III USA v1.0 or v1.1 ROM. Export saves a separate file.
+Editor v0.7 projects based on Regular v1.6.5 can be opened directly. Compatible edits carry forward while the editor updates Kefka’s special battle setups, automatic Valor targeting, inventory handling and the World of Ruin Tzen dialogue. A conflicting edit reports its location before export.
 
-**Getting started.** Extract the entire ZIP, open `index.html` in your browser, and choose **Open ROM**. Supply your own game ROM. All editing runs locally.
+Extract the entire ZIP, open **index.html**, and choose **Open ROM**. Use **Export ROM** to save a separate copy. The [README](README.md) covers supported inputs and editing. The [validation record](VALIDATION.md) includes offline browser tests, complete-ROM comparisons, project migration and an in-game room test.
 
-**Tested on Windows.** Chrome 157 and Firefox 160 each passed all 16 offline checks, including export, reload and file comparison. See `VALIDATION.md` for the reports and in-game checks.
-
-Based on FF6Tools by everything8215 and contributors. The ZIP includes the editor source, GPLv3 license and credits.
+Based on FF6Tools by everything8215 and contributors. The editor includes its source and GPLv3 license.

@@ -216,14 +216,56 @@ function updateChecksum(bytes) {
     view.setUint16(0xffdc,sum^65535,true);
     view.setUint16(0xffde,sum,true);
 }
+
+// Upgrade only complete, known Regular fix sets. Validate every preimage
+// before writing. Current projects may freely edit the three Tzen records.
+async function upgradeRegular(bytes) {
+    const pending = [];
+    for (const [name, blocks] of Object.entries(REGULAR_VERSION.engine)) {
+        let current = 0;
+        for (const [at, before, after] of blocks) {
+            const actual = Array.from(bytes.subarray(at, at + after.length / 2),
+                byte => byte.toString(16).padStart(2, "0")).join("");
+            if (actual === after) current++;
+            else if (actual !== before) throw Error(name + " conflicts at SNES " + hex(0xc00000 + at, 6) + ".");
+        }
+        if (current === blocks.length) continue;
+        if (current) throw Error(name + " is only partially installed. Open a consistent Regular build.");
+        pending.push(...blocks);
+    }
+    if (!pending.length) {
+        const hasLegacyWrap = REGULAR_VERSION.dialogue.some(([at, , , , changes]) =>
+            changes.some(([offset, value]) => bytes[at + offset] !== value));
+        if (!hasLegacyWrap || await hashBytes(bytes) !== REGULAR_VERSION.stockBeforeRewrap) return false;
+    }
+    for (const [at, size, digest] of REGULAR_VERSION.kefkaScripts) {
+        if (await hashBytes(bytes.subarray(at, at + size)) !== digest)
+            throw Error("The legacy Kefka script conflicts at SNES " + hex(0xc00000 + at, 6) + ".");
+    }
+    const wrap = [];
+    for (const [at, size, before, after, changes] of REGULAR_VERSION.dialogue) {
+        const actual = await hashBytes(bytes.subarray(at, at + size));
+        if (actual === after) continue;
+        if (actual !== before) throw Error("An existing edit to Tzen dialogue at SNES " +
+            hex(0xc00000 + at, 6) + " conflicts with the v1.8 upgrade. Keep your original project and merge this line manually.");
+        for (const [offset, value] of changes) wrap.push([at + offset, value]);
+    }
+    for (const [at, , after] of pending)
+        bytes.set(after.match(/../g).map(byte => parseInt(byte, 16)), at);
+    for (const [at, value] of wrap) bytes[at] = value;
+    updateChecksum(bytes);
+    return true;
+}
+
 class AdvanceRom {
     static async open(file) {
         const hasHeader=file.length===SIZE+512;
-        if(!hasHeader && file.length!==SIZE) throw Error("Open a 4 MiB SNES Advance v1.6 Regular ROM. A 512-byte copier header is supported.");
-        const raw=file.slice(hasHeader?512:0);
+        if(!hasHeader && file.length!==SIZE) throw Error("Open a 4 MiB SNES Advance v1.8 Regular ROM. A 512-byte copier header is supported.");
+        const raw=new Uint8Array(file.subarray(hasHeader?512:0));
         const saved=typeof restoreProject==="function"?restoreProject(raw):null;
         const bytes=saved?.clean??raw;
         await checkLayout(bytes);
+        const upgraded = await upgradeRegular(bytes);
         // All shipped mirrored fields start equal and this editor changes them together.
         for(const t of [...Object.values(tables),{...names.enemyNames,name:"Monster names"}]) {
             if(!t.mirror) continue;
@@ -242,6 +284,7 @@ class AdvanceRom {
             }
         }
         const session=new AdvanceRom(bytes,file.slice(0,hasHeader?512:0));
+        session.upgraded = upgraded;
         if(saved)session.project=new MapProject(session,saved.state);
         return session;
     }

@@ -1,4 +1,21 @@
-# Editor v0.7 validation
+# Editor v0.8 validation for SNES Advance Regular v1.8
+
+## Reference and results
+
+The Regular target in the release manifest is `d27e1c7be88dd779ce4fbda284b80e9294fb43a96abd0b2574cc97fd7c70b150` (SHA-256). The main v1.8 release ZIP used here hashes to `7aedee57abb1164eaa7fa0da2e324eb02a15fe522638aa8f55c11c0dd6d44659`.
+
+| Path | Verified result |
+|---|---|
+| Retail conversion | Applied each official BPS to its matching local USA revision. Each result matched the manifest. The editor imported both revisions with and without a 512-byte copier header and reproduced the complete expected file. Modified retail inputs carried all eleven supported groups forward. Both blank padding formats reopened. |
+| Existing Regular projects | A clean v1.8 export was byte-identical. A clean v1.6.5 project upgraded to the official v1.8 hash. Three headered editor v0.7 exports, including a Dragon’s Den annex with authored scenes, matched independently applying the clean-release differences and recalculating the checksum. Each reopened as v1.8. Conflicting inputs preserved the open browser session and its export. |
+| Fix coverage | The two reference releases differ in 319 bytes including checksum. The migration generator reconstructs the full target and compares every byte. Growing and relocating the Gilgamesh and Gigantaur scripts preserved the separate Imperial Camp and Sealed Gate Kefka script ranges and dispatch code. Tested conflicts in an engine hook, a new routine’s storage, a dormant Kefka script and an edited Tzen line. |
+| Editor data | Regenerated the asset, dialogue and authoring catalogues against v1.8. Record geometry and art locations matched. Ran the ROM-model, feature, workshop, authoring, regional graphics, retail, DOM and map suites. Coverage included 420 ordinary or added AI entries, 431 stock map records, 33 battle events, 3,025 animation frames, both copies of equipment masks, PNG editing and undo/reopen. |
+| Browser | Chromium 143.0.7499.0 on Linux loaded the local HTML, downloaded an edited ROM, reloaded and reopened it. Both retail revisions passed all 16 interactive checks. Reports are in [tests/reports/v0.8](tests/reports/v0.8/). The Windows results below belong to earlier editor versions. |
+| Snes9x | Entered an editor-built room from the Dragon’s Den, verified the painted tile in field RAM, triggered an NPC and floor event, collected chest item $E9 exactly once and returned to the Den through the authored exit. |
+
+Reproduce the migration check with `node tests/version-upgrade.cjs Regular-v1.6.5.sfc Regular-v1.8.sfc [old-room-project.smc]`. The optional third argument is a real v0.7 project. The test computes expected outputs from independent reference images and checks complete files, including any copier header.
+
+## Editor v0.7 validation history
 
 | Map workspace check | Result |
 |---|---|

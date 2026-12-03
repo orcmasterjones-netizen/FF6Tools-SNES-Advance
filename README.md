@@ -2,7 +2,7 @@
 
 This independent editor is based on [FF6Tools](https://github.com/everything8215/ff6tools), created by **everything8215** with contributions from the FF6Tools community. It uses FF6Tools’ graphics and ROM-editing code and adapts its Final Fantasy VI data definitions for SNES Advance Regular.
 
-**Editor v0.7 for SNES Advance Regular v1.6.5**
+**Editor v0.8 for SNES Advance Regular v1.8**
 
 An offline ROM editor for the SNES Advance backport of Final Fantasy VI. Paint maps, place NPCs and chests, edit their events and dialogue, or work with the expanded monster, item, spell and Esper tables.
 
@@ -13,7 +13,15 @@ An offline ROM editor for the SNES Advance backport of Final Fantasy VI. Paint m
 
 Extract the whole ZIP, open **index.html**, and choose **Open ROM**. You can open Final Fantasy III (USA) v1.0 or v1.1 directly, or keep working on an existing SNES Advance Regular ROM. **Export ROM** saves a separate file. Conversion and editing run locally in the browser.
 
-The Windows offline checks passed in Chrome 157 and Firefox 160. [Release notes](RELEASE_NOTES.md) · [Validation](VALIDATION.md) · [License](COPYING) · [Credits](NOTICE.md)
+Editor v0.8 passed offline Chromium checks on both retail revisions. [Release notes](RELEASE_NOTES.md) · [Validation](VALIDATION.md) · [License](COPYING) · [Credits](NOTICE.md)
+
+## Open an older editor project
+
+Choose **Open ROM** and select the ROM exported by editor v0.7. The editor recognizes the v1.6.5 Regular fixes that need updating and upgrades a working copy in memory. **Export ROM** gives the upgraded copy a new filename. Existing authored rooms, event bindings, graphics, and the optional copier header travel with that copy.
+
+The upgrade checks the original and replacement bytes for each engine fix and the three affected Tzen dialogue records. If an edit conflicts with a fix, the error identifies the affected region. For a Tzen conflict, keep a copy of your wording, restore the original line in a copy of the old project, then reapply your wording after the upgrade. Current v1.8 projects retain custom Tzen text on reopen.
+
+The supported edition is **Regular**. Translation, cartridge-font, GBA Presentation and other compatibility-patcher layouts require their own editor profiles or validation.
 
 ## Edit a map in one place
 
@@ -108,11 +116,11 @@ The painter shows one layer at a time, using graphics and colors from your ROM a
 
 ## FF6Tools coverage
 
-This edition targets Final Fantasy III USA converted to SNES Advance Regular v1.6.5. It uses upstream FF6Tools’ ROM model, undo system and SNES graphics codecs. The authoring table above describes the supported workflows. The retail conversion table below describes which pre-existing retail edits the importer can carry into Regular.
+This edition targets Final Fantasy III USA converted to SNES Advance Regular v1.8. It uses upstream FF6Tools’ ROM model, undo system and SNES graphics codecs. The authoring table above describes the supported workflows. The retail conversion table below describes which pre-existing retail edits the importer can carry into Regular.
 
 ## Bring a retail project into Regular
 
-Select your working retail ROM, including your edits. This takes one file. The editor builds Regular and opens its expanded tables immediately. A clean cartridge dump from either revision produces the official v1.6.5 Regular ROM (4 MiB, CRC32 `5ACCB7C3`). A modified import reports that it carried content edits forward. For example, an enemy whose HP you edited in retail appears with that HP in the Regular editor and in battle.
+Select your working retail ROM, including your edits. This takes one file. The editor builds Regular and opens its expanded tables immediately. A clean cartridge dump from either revision produces the official v1.8 Regular ROM (4 MiB, CRC32 `5F2A451D`). A modified import reports that it carried content edits forward. For example, an enemy whose HP you edited in retail appears with that HP in the Regular editor and in battle.
 
 | Existing retail edits | What carries over |
 |---|---|
@@ -155,14 +163,15 @@ ID search accepts decimal and hexadecimal. Names allow up to 12 game characters 
 
 The loader checks the SNES mapping, the known instructions that read these tables, relevant dispatch code and matching original/expanded records. A title, text, graphic, event or unrelated code change can coexist when these structures remain compatible. A conflicting reader or mirror produces a message identifying the table and SNES address. Changing only one required copy in another editor can produce a legitimate conflict. To make that edit, start from the last consistent copy and apply it through this editor, or synchronize the two copies in your authoring project.
 
-The exporter starts from the file you opened, changes the requested fields and their mirrors, and updates the header checksum after an edit. For added equipment, it also updates the character mask embedded in the field menu. An untouched export of an already-Regular input matches it byte for byte. The editor preserves the copier header on export. The layout checks cover known readers. An arbitrary engine rewrite could reroute execution elsewhere. Translation editions and option combinations need separate validation. The variable-size script and map writers use separate reserved ranges. An occupied range prevents an edit that would require relocation.
+The exporter starts from the file you opened, changes the requested fields and their mirrors, and updates the header checksum after an edit. For added equipment, it also updates the character mask embedded in the field menu. An untouched export of a current Regular v1.8 input matches it byte for byte. The editor preserves the copier header on export. The layout checks cover known readers. An arbitrary engine rewrite could reroute execution elsewhere. Translation editions and option combinations need separate validation. The variable-size script and map writers use separate reserved ranges. An occupied range prevents an edit that would require relocation.
 
 ## Tests and source
 
-- **VALIDATION.md** records the v0.7 Windows browser results, emulator checks and byte comparisons. The original Chrome and Firefox reports are in **tests/reports/v0.7/**.
+- **VALIDATION.md** records the v0.8 byte comparisons, offline browser and Snes9x checks, followed by historical results. Current browser receipts are in **tests/reports/v0.8/**.
 - **tests/model_test.cjs**, **tests/features.cjs** and **tests/ui_unit_test.cjs** each take the clean Regular ROM path as their argument. Run them with Node.
 - **tests/retail.cjs** takes three headerless inputs in order: USA v1.0, USA v1.1, and the official Regular output. It checks whole-file results for stock, edited and padded ROMs on both revisions.
-- **tools/build-retail-import.py** regenerates **retail-data.js** from the official v1.6.5 release ZIP and clean local USA v1.0 and v1.1 dumps. It needs only Python's standard library. The packaged editor already includes the generated import data.
+- **tests/version-upgrade.cjs** takes clean Regular v1.6.5 and v1.8 images, with an optional v0.7 project containing an authored room. **tools/build-version-profile.py** regenerates the migration from the two clean images and verifies that it accounts for every changed byte.
+- **tools/build-retail-import.py** regenerates **retail-data.js** from the official v1.8 release ZIP and clean local USA v1.0 and v1.1 dumps. It needs only Python's standard library. The packaged editor already includes the generated import data.
 - **Windows-browser-check.html** runs the native browser check with the browsers already installed. Open that file in **Edge or Chrome** and then **Firefox**. In each browser, choose a clean USA retail ROM. After the scripted checks pass, you can make additional edits. Click **Export ROM**, then **Reload for reopen check** and select your most recent downloaded `.smc`. The browser compares the entire file with the exact copy you exported. A browser-added number or a different filename is fine. **Save test report** writes a small JSON file containing the browser, platform, checks and output hash. The archived v0.3 reports are in **tests/reports/v0.3/**. No Python or internet connection is required.
 - **tests/browser_test.py** automates file selection, editing, real downloads, closing and reopening, the interactive check, and conflict handling. Give it a clean US retail ROM, a fresh temporary output directory, and the target (`chromium`, `chrome`, `msedge`, or `firefox`). It also accepts clean Regular for the editor-only suite. On Windows with Python and Playwright installed, run `python -m playwright install firefox` once, then `.\tests\windows-matrix.ps1 -Rom "C:\Games\FF3.sfc"` in PowerShell. This path tests installed Edge and Playwright's Firefox build. Use `-Browsers chrome,firefox` for Chrome. Reports record which browser and source each run used.
 - **tests/graphic-import.cjs** checks crops, palette fitting, protected colors, atomic undo/redo and export/reopen across all supported graphics types. An optional output path writes a TunnelArmr recolor for an emulator check.
